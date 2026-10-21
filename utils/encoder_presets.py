@@ -587,7 +587,7 @@ def add_encoder_args(parser: argparse.ArgumentParser) -> None:
         default=False,
         type=_bool01,
         help="开启 nFAF 替换 FeatureFusion/FAFBlock（仅 enc_opt=fused 生效，优先级高于 use_FAF）；"
-        " 接受 0/1/true/false。模块参数自动读取 models/Blocks/block.yaml 的 nFAF 段",
+        " 接受 0/1/true/false。",
     )
     # GRFA（Gated Residual Frequency Augmentation）—— FeatureFusion 同构 base + 门控高频残差，优先级最高。
     parser.add_argument(
@@ -595,7 +595,7 @@ def add_encoder_args(parser: argparse.ArgumentParser) -> None:
         default=False,
         type=_bool01,
         help="开启 GRFA 替换 FeatureFusion/FAFBlock/nFAF/liteFAF/RFAF（仅 enc_opt=fused 生效，"
-        "优先级最高）；接受 0/1/true/false。模块参数自动读取 models/Blocks/block.yaml 的 GRFA 段",
+        "优先级最高）；接受 0/1/true/false。",
     )
     # RGHF（Residual Gated High-Frequency）—— 单主干 GroupMamba 各 stage 门控高频残差。
     parser.add_argument(
@@ -603,7 +603,7 @@ def add_encoder_args(parser: argparse.ArgumentParser) -> None:
         default=False,
         type=_bool01,
         help="开启 RGHF：在 GroupMamba 编码器每个 stage 末注入门控高频残差（仅 encoder1/encoder2=GroupMamba 生效）；"
-        "接受 0/1/true/false。模块参数自动读取 models/Blocks/block.yaml 的 RGHF 段",
+        "接受 0/1/true/false。",
     )
     # FDGM（Frequency-Decoupled GroupMamba / FD-RGHF 编码器）—— 单分支编码器，最高优先级。
     parser.add_argument(
@@ -612,7 +612,7 @@ def add_encoder_args(parser: argparse.ArgumentParser) -> None:
         type=lambda x: 0 if str(x).strip().lower() in ("", "0", "false", "no", "off") else 1,
         help="FDGM：0=关闭；1/true=以 FD-RGHF 编码器启动。开启后忽略 enc_opt/encoder1/encoder2，"
         "强制走 GroupMamba 单分支 + 频域解耦高频增强 + MitDecoder；主干 variant/权重复用 "
-        "configs/GroupMamba.yaml，频域超参读 models/Blocks/block.yaml 的 FDGM 段。",
+        "configs/GroupMamba.yaml。",
     )
     # liteFAF（Lite Frequency-Aware Fusion）—— 显式分频 + 带内残差注入。
     parser.add_argument(
@@ -621,7 +621,7 @@ def add_encoder_args(parser: argparse.ArgumentParser) -> None:
         type=_bool01,
         help="开启 liteFAF 替换 FeatureFusion/FAFBlock/nFAF（仅 enc_opt=fused 生效，"
         "优先级低于 use_GRFA、高于 use_nFAF/use_FAF）；接受 0/1/true/false。"
-        "模块参数自动读取 models/Blocks/block.yaml 的 liteFAF 段",
+        "模块参数使用默认设置。",
     )
     # RFAF（Residual Frequency-Aware Fusion）—— FeatureFusion + DWT 频域残差补偿。
     parser.add_argument(
@@ -630,7 +630,7 @@ def add_encoder_args(parser: argparse.ArgumentParser) -> None:
         type=_bool01,
         help="开启 RFAF 替换 FeatureFusion/FAFBlock/nFAF（仅 enc_opt=fused 生效，"
         "优先级低于 use_liteFAF、高于 use_nFAF/use_FAF）；接受 0/1/true/false。"
-        "模块参数自动读取 models/Blocks/block.yaml 的 RFAF 段",
+        "模块参数使用默认设置。",
     )
     # GSFB（Gated Skip Fusion Block）开关 —— 仅接受 0/1，不传 = 默认 0 关闭
     parser.add_argument(
@@ -646,7 +646,7 @@ def add_encoder_args(parser: argparse.ArgumentParser) -> None:
         default=False,
         type=_bool01,
         help="开启 FDSF 替换 decoder 跳跃 block1–3；与 use_GSFB 同坑位但 FDSF 优先，mit/conv/fused 均支持。"
-        " 模块参数自动读取 models/Blocks/block.yaml 的 FDSF 段",
+        " 模块参数使用默认设置。",
     )
     parser.add_argument(
         "--use_DMSN",
@@ -654,7 +654,7 @@ def add_encoder_args(parser: argparse.ArgumentParser) -> None:
         type=_bool01,
         help="DMSN：0=关闭；1/true=启用 Directional Mamba Semantic Neck。"
         " 在 decoder ff1(stage4) 输出后、第一次 upsample 前生效（mit/conv/fused 均支持），"
-        "参数读取 block.yaml.DMSN。",
+        "参数使用模块默认设置。",
     )
     def _parse_use_dpld(raw: Any) -> int:
         """0=关；1/true=读缓存或 ndsm_stats.pickle；2=每次启动遍历 train+val 的 nDSM 在线 quantile（不读不写 bin 缓存）。"""
@@ -683,34 +683,34 @@ def add_encoder_args(parser: argparse.ArgumentParser) -> None:
         help="DPLD：0=关闭；1/true=读 dpld bin 缓存或 ndsm_stats.pickle 构建 quantile；"
         "2=每次启动遍历 train.txt+val.txt 所列 nDSM 在线重建 quantile edges（跳过 pickle/缓存读写）。",
     )
-    # 以下三个允许在命令行/yaml 显式覆盖 block.yaml 的同名 DPLD 字段；未传时由 block.yaml 决定
+    # 以下三个参数允许在命令行或训练配置中显式覆盖 DPLD 默认值。
     parser.add_argument(
         "--dpld_n_bins", default=None, type=int,
-        help="DPLD bin 总数；默认走 block.yaml.DPLD.n_bins",
+        help="DPLD bin 总数；未指定时使用模块默认值",
     )
     parser.add_argument(
         "--dpld_ground_bin_max_m", default=None, type=float,
-        help="DPLD 地面 bin 上界（米）；默认走 block.yaml.DPLD.ground_bin_max_m",
+        help="DPLD 地面 bin 上界（米）；未指定时使用模块默认值",
     )
     parser.add_argument(
         "--dpld_fallback", default=None, type=str, choices=[None, "uniform", "none"],
-        help="未找到 ndsm_stats.pickle 时的回退：uniform 或 none。默认走 block.yaml",
+        help="未找到 ndsm_stats.pickle 时的回退：uniform 或 none。",
     )
 
     # TBWH（Truncated Bin Weighted Height Head）—— 无先验均匀分区高度头
-    # 与 DPLD/use_condition 互斥；n_bins 与 max_height 按 dataset_name 自动从 block.yaml 读取
+    # 与 DPLD/use_condition 互斥；n_bins 与 max_height 按 dataset_name 选择。
     parser.add_argument(
         "--use_TBWH",
         default=0,
         type=lambda x: 0 if str(x).strip().lower() in ("", "0", "false", "no", "off") else 1,
-        help="TBWH：0=关闭；1/true=启用均匀等宽 bin 高度头（n_bins/max_height 由 dataset_name 自动查 block.yaml.TBWH）。",
+        help="TBWH：0=关闭；1/true=启用均匀等宽 bin 高度头。",
     )
     parser.add_argument(
         "--use_FHRM",
         default=0,
         type=int,
         choices=[0, 1],
-        help="FHRM：0=关闭；1=启用 Frequency-aware Height Refinement（参数见 models/Blocks/block.yaml FHRM；"
+        help="FHRM：0=关闭；1=启用 Frequency-aware Height Refinement（"
         "仅与原版 DepthHead 组合，use_HL/DPLD/TBWH/use_condition 时自动跳过）。",
     )
 

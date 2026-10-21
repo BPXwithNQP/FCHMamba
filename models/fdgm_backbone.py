@@ -17,7 +17,7 @@ FDGM —— Frequency-Decoupled GroupMamba（FD-RGHF 编码器）。
 即输出严格等于原始 GroupMamba 四级特征，可安全加载预训练 GroupMamba checkpoint。
 
 主干 variant / weights_path / pretrained / stage_channels 复用 configs/GroupMamba.yaml
-（即 args.encoder1_cfg）；FD-RGHF 分支的频域超参数读 models/Blocks/block.yaml 的 FDGM 段。
+（即 args.encoder1_cfg）；FD-RGHF 分支使用模块运行参数。
 """
 from __future__ import annotations
 
@@ -210,7 +210,7 @@ class FDGMEncoder(nn.Module):
         cfg_bb = getattr(args, "encoder1_cfg", None) or {}
         fdgm_cfg = load_block_cfg("FDGM")
 
-        # 主干超参：block.yaml.FDGM 可覆盖，否则取 GroupMamba.yaml（encoder1_cfg）
+        # 主干超参优先取运行参数，否则取 GroupMamba.yaml（encoder1_cfg）。
         variant = fdgm_cfg.get("variant") or cfg_bb.get("variant", "base")
         self._variant = variant
         pretrained = fdgm_cfg.get("pretrained")

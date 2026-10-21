@@ -607,10 +607,10 @@ class FusedDecoder(nn.Module):
 
         # 融合模块选择优先级：use_GRFA > use_liteFAF > use_RFAF > use_nFAF > use_FAF > FeatureFusion。
         # 约定 ff1 融合 stage4（最深，stage_idx=4），ff4 融合 stage1（最浅，stage_idx=1）。
-        #   - use_GRFA   ：FeatureFusion 同构 base + gated high-frequency residual，参数读 block.yaml.GRFA
-        #   - use_liteFAF：显式分频 + 带内残差注入（轻量），参数读 block.yaml.liteFAF
-        #   - use_RFAF  ：原版 FeatureFusion + 阶段化 DWT 频域残差，参数读 block.yaml.RFAF
-        #   - use_nFAF  ：FAFBlock 改进版 v2（多层 3×3 语义对齐 + 残差门 + cat + 深度 refine），参数读 block.yaml.nFAF
+        #   - use_GRFA   ：FeatureFusion 同构 base + gated high-frequency residual
+        #   - use_liteFAF：显式分频 + 带内残差注入（轻量）
+        #   - use_RFAF  ：原版 FeatureFusion + 阶段化 DWT 频域残差
+        #   - use_nFAF  ：FAFBlock 改进版 v2（多层 3×3 语义对齐 + 残差门 + cat + 深度 refine）
         #   - use_FAF   ：原始 FAFBlock（1×1 对齐 + 加性融合）
         use_GRFA = bool(getattr(args, 'use_GRFA', False))
         use_liteFAF = bool(getattr(args, 'use_liteFAF', False))
@@ -648,7 +648,7 @@ class FusedDecoder(nn.Module):
             self.ff3 = GRFA(self.ffb_in[2], self.ffb_out[2], stage_idx=2)
             self.ff4 = GRFA(self.ffb_in[3], self.ffb_out[3], stage_idx=1)
         elif use_liteFAF:
-            # 细粒度参数全部走 block.yaml 的 liteFAF 段，这里只传 stage_idx。
+            # 这里按 stage_idx 构造各级 liteFAF。
             self.ff1 = liteFAF(self.ffb_in[0], self.ffb_out[0], stage_idx=4)
             self.ff2 = liteFAF(self.ffb_in[1], self.ffb_out[1], stage_idx=3)
             self.ff3 = liteFAF(self.ffb_in[2], self.ffb_out[2], stage_idx=2)
@@ -659,7 +659,7 @@ class FusedDecoder(nn.Module):
             self.ff3 = RFAF(self.ffb_in[2], self.ffb_out[2], stage_idx=2)
             self.ff4 = RFAF(self.ffb_in[3], self.ffb_out[3], stage_idx=1)
         elif use_nFAF:
-            # 细粒度参数全部走 block.yaml 的 nFAF 段，这里只传 stage_idx。
+            # 这里按 stage_idx 构造各级 nFAF。
             self.ff1 = nFAF(self.ffb_in[0], self.ffb_out[0], stage_idx=4)
             self.ff2 = nFAF(self.ffb_in[1], self.ffb_out[1], stage_idx=3)
             self.ff3 = nFAF(self.ffb_in[2], self.ffb_out[2], stage_idx=2)

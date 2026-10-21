@@ -198,7 +198,7 @@ def _fhrm_log_epoch(
     elif lam_max > 0.3:
         hint_lambda = "存在 λ>0.3 → 某分支主导加权，可看是否需要略调对应 max_resid_* 或警惕纹理过拟合。"
     else:
-        hint_lambda = "λ 在中等区间（与 block.yaml 里 λ_init≈0.05 一致属正常）；往后盯各 λ 谁升谁降即可。"
+        hint_lambda = "λ 在中等区间（接近默认初值属正常）；往后盯各 λ 谁升谁降即可。"
 
     print(
         "[FHRM] 判读: {} "

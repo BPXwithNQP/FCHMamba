@@ -119,7 +119,7 @@ class DepthSegLoss(nn.Module):
 
         # ---- DPLD（数据集先验 binEdge + Top-k + 高斯软标签）----
         # 与 use_condition 互斥；FHE 内部会自动关掉 use_condition / use_adabin。
-        # 这里参数全部走 block.yaml 的 DPLD 段（命令行未传时）。
+        # 命令行未传入时使用 DPLD 默认参数。
         self.use_DPLD = bool(getattr(args, 'use_DPLD', False))
         if self.use_DPLD:
             dpld_cfg = _load_block_cfg("DPLD") if _load_block_cfg is not None else {}
@@ -133,7 +133,7 @@ class DepthSegLoss(nn.Module):
             self.dpld_n_bins = int(_dpld_nb if _dpld_nb is not None else dpld_cfg.get('n_bins', 128))
             self.dpld_sigma_m = float(getattr(args, 'dpld_sigma_m', dpld_cfg.get('sigma_m', 1.5)))
 
-        # ---- FHRM 辅助监督（H_base 的 MSE，权重从 block.yaml FHRM.aux_base_weight 读）----
+        # ---- FHRM 辅助监督（H_base 的 MSE）----
         # 仅当 FHE 在使用 FHRM 时才向 preds 写 pred_d_base；这里按 key 存在与否判断
         self.use_FHRM = bool(getattr(args, 'use_FHRM', 0))
         if self.use_FHRM:
@@ -143,7 +143,7 @@ class DepthSegLoss(nn.Module):
             self.fhrm_aux_base_weight = 0.0
 
         # ---- TBWH（均匀分区 + 可选 KL）----
-        # 超参走 block.yaml TBWH；constraint=false 时不加 KL，仅 focal bin。
+        # constraint=false 时不加 KL，仅保留 focal bin。
         self.use_TBWH = bool(getattr(args, 'use_TBWH', False))
         self.tbwh_constraint = True
         if self.use_TBWH:
@@ -365,7 +365,7 @@ class DepthSegLoss(nn.Module):
             else:
                 L_bin = preds['pred_d'].new_tensor(0.0)
 
-            # 3) 高斯软标签 KL（TBWH 下可由 block.yaml constraint=false 关闭）
+            # 3) 高斯软标签 KL（TBWH 下可由 constraint=false 关闭）
             use_kl = self.use_DPLD or (self.use_TBWH and self.tbwh_constraint)
             if use_kl:
                 c1d = bin_centers_m if bin_centers_m.dim() == 1 else bin_centers_m[0]

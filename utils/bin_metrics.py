@@ -23,7 +23,7 @@ def top_k_setting_for_bucket_metrics(
     n_bins: int,
     section_override: Optional[str] = None,
 ) -> int:
-    """与 DPLDHead / TBWHHead 所用 top_k 一致：默认读 block.yaml；test 可由 section_override 覆盖。"""
+    """与 DPLDHead / TBWHHead 所用 top_k 一致，并允许测试阶段覆盖。"""
     if section_override == "TBWH":
         section = "TBWH"
     elif section_override == "DPLD":

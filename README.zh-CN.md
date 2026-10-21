@@ -35,8 +35,8 @@ FCHMamba 从单张 RGB 遥感影像预测稠密米制高程图，在单一 VMamb
 仓库包含 FCHMamba 的模型装配、配置文件、数据与评估工具，以及训练和测试入口。
 
 - `models/model.py`：FCHMamba 模型装配与预测头。
-- `models/Blocks/GSFB.py`：门控多尺度跳跃融合。
-- `configs/` 与 `models/Blocks/block.yaml`：主干和模块配置。
+- `models/Blocks/`：频率补偿、语义颈部和门控跳跃融合模块。
+- `configs/`：主干配置。
 - `train_config/`：Vaihingen、DFC2019 和 DFC2023 的训练配置。
 - `train.py`、`test.py`、`utils/` 与 `nqp_utils/`：训练、评估、指标及模型统计工具。
 

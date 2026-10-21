@@ -35,8 +35,8 @@ Obtain the datasets through their official pages and follow the providers' terms
 The repository includes the FCHMamba model assembly, configuration files, dataset and evaluation utilities, and training/testing entry points.
 
 - `models/model.py`: FCHMamba model assembly and prediction heads.
-- `models/Blocks/GSFB.py`: gated multiscale skip fusion.
-- `configs/` and `models/Blocks/block.yaml`: backbone and module configurations.
+- `models/Blocks/`: frequency compensation, semantic-neck, and gated skip-fusion blocks.
+- `configs/`: backbone configurations.
 - `train_config/`: training configurations for Vaihingen, DFC2019, and DFC2023.
 - `train.py`, `test.py`, `utils/`, and `nqp_utils/`: training, evaluation, metrics, and profiling utilities.
 
